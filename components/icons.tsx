@@ -2,6 +2,12 @@ import type { ReactNode } from "react";
 import type { CategoryId } from "@/lib/catalog";
 
 const categoryPaths: Record<CategoryId, ReactNode> = {
+  adult: (
+    <>
+      <circle cx="12" cy="7" r="3" />
+      <path d="M6 21v-2a6 6 0 0 1 12 0v2" />
+    </>
+  ),
   men: <path d="M8 3 3 6l2 5 2-1v11h10V10l2 1 2-5-5-3a4 4 0 0 1-8 0Z" />,
   women: <path d="M9 3h6l-1 5 5 13H5l5-13-1-5Zm1 5h4" />,
   boys: (

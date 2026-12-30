@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/icons";
 import { useStore } from "@/components/store-context";
@@ -16,6 +17,7 @@ export function ProductCard({ product }: { product: Product }) {
   const [added, setAdded] = useState(false);
   const discount = discountOf(product);
   const wished = wishlist.includes(product.id);
+  const category = getCategory(product.categoryId);
 
   useEffect(() => {
     if (!added) return;
@@ -30,13 +32,15 @@ export function ProductCard({ product }: { product: Product }) {
   };
 
   return (
-    <article className="group flex h-full flex-col rounded-[24px] bg-surface p-2 transition-transform duration-200 hover:-translate-y-1 sm:p-2.5">
-      <div className="relative aspect-[4/5] overflow-hidden rounded-[18px] bg-white">
-        <ProductImage
-          product={product}
-          sizes="(min-width: 1024px) 320px, 50vw"
-          className="transition-transform duration-500 group-hover:scale-[1.04]"
-        />
+    <article className="group flex h-full flex-col rounded-[24px] bg-white p-2 transition-transform duration-200 hover:-translate-y-1 sm:p-2.5">
+      <div className="relative aspect-[4/5] overflow-hidden rounded-[18px] bg-[#f6f0e4]">
+        <Link href={`/product/${product.id}`} className="absolute inset-0">
+          <ProductImage
+            product={product}
+            sizes="(min-width: 1024px) 320px, 50vw"
+            className="transition-transform duration-500 group-hover:scale-[1.04]"
+          />
+        </Link>
         {discount > 0 && (
           <span className="absolute top-2.5 left-2.5 rounded-full bg-brand-red px-2.5 py-0.5 text-xs font-semibold text-white">
             -{discount}%
@@ -47,7 +51,7 @@ export function ProductCard({ product }: { product: Product }) {
           onClick={() => toggleWish(product.id)}
           aria-pressed={wished}
           aria-label={`Save ${product.name}`}
-          className={`absolute top-2.5 right-2.5 grid size-9 place-items-center rounded-full bg-white/90 backdrop-blur transition-colors ${wished ? "text-brand-red" : "text-ink hover:text-brand-red"}`}
+          className={`absolute top-2.5 right-2.5 grid size-9 place-items-center rounded-full bg-white/90 text-sky-deep backdrop-blur transition-colors ${wished ? "text-brand-red" : "hover:text-brand-red"}`}
         >
           <Icon name="heart" className="size-[18px]" filled={wished} />
         </button>
@@ -56,14 +60,19 @@ export function ProductCard({ product }: { product: Product }) {
           <div className="absolute inset-x-2 bottom-2 rounded-2xl bg-white p-3 shadow-lg" role="group" aria-label={`Size for ${product.name}`}>
             <div className="mb-2 flex items-center justify-between text-xs font-semibold">
               Choose size
-              <button type="button" onClick={() => setPicking(false)} aria-label="Close sizes" className="text-muted">
+              <button type="button" onClick={() => setPicking(false)} aria-label="Close sizes" className="text-sky-deep">
                 <Icon name="close" className="size-4" />
               </button>
             </div>
             <div className="grid grid-cols-4 gap-1">
-              {product.sizes.map((s) => (
-                <button key={s} type="button" onClick={() => add(s)} className="h-8 rounded-full bg-surface text-xs font-medium hover:bg-sky-deep hover:text-white">
-                  {s}
+              {product.sizes.map((size) => (
+                <button
+                  key={size}
+                  type="button"
+                  onClick={() => add(size)}
+                  className="h-8 rounded-full bg-[#f6f0e4] text-xs font-medium text-sky-deep hover:bg-sky-deep hover:text-white"
+                >
+                  {size}
                 </button>
               ))}
             </div>
@@ -72,19 +81,24 @@ export function ProductCard({ product }: { product: Product }) {
       </div>
 
       <div className="flex flex-1 flex-col px-1.5 pt-3 pb-1 sm:px-2">
-        <p className="text-xs text-muted">{getCategory(product.categoryId).name}</p>
-        <h3 className="truncate text-sm font-semibold">{product.name}</h3>
+        <p className="text-xs">
+          {category?.name} · {category?.nameEn}
+        </p>
+        <h3 className="truncate text-sm font-semibold">
+          <Link href={`/product/${product.id}`}>{product.name}</Link>
+        </h3>
+        <p className="truncate font-myanmar text-xs">{product.nameMy}</p>
         <div className="mt-auto flex items-end justify-between gap-2 pt-2">
           <p className="min-w-0 leading-tight">
-            {product.compareAt && <s className="block text-[11px] text-muted">{formatPrice(product.compareAt)}</s>}
-            <span className={`text-[13px] font-bold sm:text-sm ${discount ? "text-brand-red" : ""}`}>{formatPrice(product.price)}</span>
+            {product.compareAt && <s className="block text-[11px] opacity-70">{formatPrice(product.compareAt)}</s>}
+            <span className="text-[13px] font-bold sm:text-sm">{formatPrice(product.price)}</span>
           </p>
           <button
             type="button"
             onClick={() => (product.sizes.length === 1 ? add(product.sizes[0]) : setPicking((v) => !v))}
             aria-label={`Add ${product.name} to cart`}
             aria-expanded={product.sizes.length > 1 ? picking : undefined}
-            className={`grid size-9 shrink-0 sm:size-10 place-items-center rounded-full transition-colors ${
+            className={`grid size-9 shrink-0 place-items-center rounded-full transition-colors sm:size-10 ${
               added ? "bg-lime text-ink" : "bg-sky-deep text-white hover:bg-sky-dark"
             }`}
           >
