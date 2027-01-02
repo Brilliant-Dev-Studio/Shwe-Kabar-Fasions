@@ -5,8 +5,31 @@ import { ListingSkeleton } from "@/components/skeleton";
 import { loadCategory } from "@/lib/categories-db";
 import { getCategory } from "@/lib/catalog";
 import { publicDbError } from "@/lib/db";
+import { categoryMetadata, pageMetadata } from "@/lib/seo";
 import { productsInCategory } from "@/lib/storefront-catalog";
 import { loadVisibleShopProducts } from "@/lib/storefront-load";
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  try {
+    const category = (await loadCategory(slug)) ?? getCategory(slug) ?? null;
+    if (!category) {
+      return pageMetadata({
+        title: "Category not found",
+        description: "That Golden World category is not available.",
+        path: `/category/${slug}`,
+        index: false,
+      });
+    }
+    return categoryMetadata(category);
+  } catch {
+    return pageMetadata({
+      title: "Category",
+      description: "Shop Golden World categories.",
+      path: `/category/${slug}`,
+    });
+  }
+}
 
 async function CategoryListing({
   params,

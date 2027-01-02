@@ -12,6 +12,15 @@ export function requestOrigin(request: Request) {
   return new URL(request.url).origin.replace("://0.0.0.0", "://127.0.0.1");
 }
 
+export function googleRedirectUri(request: Request) {
+  const origin = requestOrigin(request);
+  const host = new URL(origin).hostname;
+  if (host === "www.goldenworldfashions.com" || host === "goldenworldfashions.com") {
+    return "https://www.goldenworldfashions.com/api/auth/callback/google";
+  }
+  return "http://localhost:3000/api/auth/google/callback";
+}
+
 export async function readCustomerSession() {
   const store = await cookies();
   return loadCustomerBySession(store.get(CUSTOMER_SESSION_COOKIE)?.value);

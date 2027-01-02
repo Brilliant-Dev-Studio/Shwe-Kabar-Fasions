@@ -80,6 +80,7 @@ export function LoginForm() {
           href={googleReady ? "/api/auth/google" : "/login?google=missing"}
           className="btn mt-6 w-full border border-line bg-white text-ink"
         >
+          <img src="/images/google-g.svg" alt="" width={18} height={18} className="size-[18px]" />
           Continue with Google
         </a>
         {googleNote && <p className="mt-3 text-sm text-muted">{googleNote}</p>}

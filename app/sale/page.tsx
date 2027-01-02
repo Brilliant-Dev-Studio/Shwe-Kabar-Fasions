@@ -1,8 +1,15 @@
 import { ListingPage } from "@/components/listing-page";
 import { ListingSkeleton } from "@/components/skeleton";
+import { pageMetadata } from "@/lib/seo";
 import { saleProducts } from "@/lib/storefront-catalog";
 import { loadVisibleShopProducts } from "@/lib/storefront-load";
 import { Suspense } from "react";
+
+export const metadata = pageMetadata({
+  title: "Sale",
+  description: "Shop current Golden World sale items.",
+  path: "/sale",
+});
 
 async function SaleCatalog() {
   const loaded = await loadVisibleShopProducts();

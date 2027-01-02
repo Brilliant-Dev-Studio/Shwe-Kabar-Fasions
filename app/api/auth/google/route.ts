@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { GOOGLE_STATE_COOKIE, googleAuthConfigured } from "@/lib/customers-db";
-import { requestOrigin } from "@/lib/customer-session";
+import { googleRedirectUri, requestOrigin } from "@/lib/customer-session";
 
 export async function GET(request: Request) {
   const origin = requestOrigin(request);
@@ -17,7 +17,7 @@ export async function GET(request: Request) {
     path: "/",
     maxAge: 600,
   });
-  const redirectUri = `${origin}/api/auth/google/callback`;
+  const redirectUri = googleRedirectUri(request);
   const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   url.searchParams.set("client_id", process.env.GOOGLE_CLIENT_ID!.trim());
   url.searchParams.set("redirect_uri", redirectUri);
