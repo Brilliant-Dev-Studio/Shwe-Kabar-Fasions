@@ -70,10 +70,12 @@ export function CartDrawer() {
                 <span>Total</span>
                 <span>{formatPrice(total)}</span>
               </div>
-              <Link href="/cart" onClick={() => setCartOpen(false)} className="mt-4 flex h-11 items-center justify-center rounded-full bg-lime text-sm font-semibold text-ink">
+              <Link href="/checkout" onClick={() => setCartOpen(false)} className="mt-4 flex h-11 items-center justify-center rounded-full bg-lime text-sm font-semibold text-ink">
+                Checkout
+              </Link>
+              <Link href="/cart" onClick={() => setCartOpen(false)} className="mt-2 flex h-11 items-center justify-center text-sm text-sky-deep">
                 View cart
               </Link>
-              <p className="mt-2 text-xs">Checkout is a client preview only.</p>
             </div>
           </>
         )}

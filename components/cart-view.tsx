@@ -66,8 +66,10 @@ export function CartView() {
               <span>Total</span>
               <span>{formatPrice(total)}</span>
             </div>
-            <p className="mt-3 text-sm">Checkout is a client preview only.</p>
-            <Link href="/shop" className="btn mt-6 w-full bg-lime text-ink">
+            <Link href="/checkout" className="btn mt-6 w-full bg-lime text-ink">
+              Checkout
+            </Link>
+            <Link href="/shop" className="mt-3 flex h-12 items-center justify-center text-sm text-sky-deep">
               Continue shopping
             </Link>
           </aside>

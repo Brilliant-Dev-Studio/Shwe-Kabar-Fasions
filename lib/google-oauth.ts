@@ -41,7 +41,7 @@ export async function finishGoogleLogin(request: Request) {
     const profileResponse = await fetch("https://www.googleapis.com/oauth2/v2/userinfo", {
       headers: { Authorization: `Bearer ${tokenBody.access_token}` },
     });
-    const profile = (await profileResponse.json()) as { id?: string; email?: string; name?: string };
+    const profile = (await profileResponse.json()) as { id?: string; email?: string; name?: string; picture?: string };
     if (!profileResponse.ok || !profile.id || !profile.email) {
       return NextResponse.redirect(new URL("/login?google=failed", origin));
     }
@@ -49,6 +49,7 @@ export async function finishGoogleLogin(request: Request) {
       googleId: profile.id,
       email: profile.email,
       name: profile.name ?? "",
+      picture: profile.picture,
     });
     await writeCustomerSession(await createCustomerSession(customer.id));
     return NextResponse.redirect(new URL("/account", origin));

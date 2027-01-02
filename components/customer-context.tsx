@@ -6,6 +6,9 @@ export type Customer = {
   id: string;
   email: string;
   name: string;
+  phone: string;
+  address: string;
+  avatar: string | null;
   hasPassword: boolean;
   googleLinked: boolean;
 };

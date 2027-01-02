@@ -13,6 +13,7 @@ import { useCategories } from "@/components/categories-context";
 import { formatPrice, type Category } from "@/lib/catalog";
 import { searchCatalog } from "@/lib/storefront-catalog";
 import { CategoryIllustration } from "@/components/category-illustration";
+import { CustomerAvatar } from "@/components/customer-avatar";
 
 export function Logo({ onClick }: { onClick?: () => void }) {
   return (
@@ -291,7 +292,10 @@ function MobileMenu({
             <Link href="/best-selling" className={row} onClick={onClose}>Best selling</Link>
             <Link href="/sale" className={row} onClick={onClose}>Sale items</Link>
             <Link href="/wishlist" className={row} onClick={onClose}>Wishlist</Link>
-            <Link href={customer ? "/account" : "/login"} className={row} onClick={onClose}>{customer ? "My account" : "Sign in"}</Link>
+            <Link href={customer ? "/account" : "/login"} className={row} onClick={onClose}>
+              {customer ? <CustomerAvatar name={customer.name} email={customer.email} avatar={customer.avatar} size={28} /> : null}
+              {customer ? "My account" : "Sign in"}
+            </Link>
             <Link href="/orders" className={row} onClick={onClose}>Orders</Link>
             <Link href="/cart" className={row} onClick={onClose}>Cart</Link>
           </>
@@ -379,8 +383,17 @@ export function SiteHeader({
               <Icon name="heart" className="size-[18px]" />
               {wishlist.length > 0 && <Badge n={wishlist.length} />}
             </Link>
-            <Link href={customer ? "/account" : "/login"} aria-label={customer ? "My account" : "Sign in"} className={iconBtn} onClick={closeMenus}>
-              <Icon name="user" className="size-[18px]" />
+            <Link
+              href={customer ? "/account" : "/login"}
+              aria-label={customer ? "My account" : "Sign in"}
+              className={customer ? "relative grid size-10 place-items-center overflow-hidden rounded-full bg-white ring-1 ring-line" : iconBtn}
+              onClick={closeMenus}
+            >
+              {customer ? (
+                <CustomerAvatar name={customer.name} email={customer.email} avatar={customer.avatar} size={40} />
+              ) : (
+                <Icon name="user" className="size-[18px]" />
+              )}
             </Link>
             <Link href="/cart" aria-label={`Cart, ${count} items`} className="relative grid size-10 place-items-center rounded-full bg-sky-deep text-white transition-colors hover:bg-sky-dark" onClick={closeMenus}>
               <Icon name="cart" className="size-[18px]" />
