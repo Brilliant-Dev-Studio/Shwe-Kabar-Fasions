@@ -51,13 +51,14 @@ export function CartView() {
                     <button type="button" onClick={() => removeFromCart(index)} className="text-sm text-sky-deep">
                       Remove
                     </button>
-                    <span className="ml-auto text-sm font-semibold">{formatPrice(line.product.price * line.qty)}</span>
+                    <span className="ml-auto text-sm font-semibold">{line.qty} × {formatPrice(line.product.price)} ={" "}{formatPrice(line.product.price * line.qty)}</span>
                   </div>
                 </div>
               </li>
             ))}
           </ul>
           <aside className="h-fit rounded-[28px] bg-white p-6">
+            <div className="mb-3 flex justify-between text-sm"><span>Total quantity</span><span>{cart.reduce((sum, line) => sum + line.qty, 0)}</span></div>
             <div className="flex justify-between text-lg font-semibold">
               <span>Total</span>
               <span>{formatPrice(total)}</span>

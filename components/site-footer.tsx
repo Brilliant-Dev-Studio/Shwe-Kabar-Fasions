@@ -36,8 +36,13 @@ const columns = [
 const social = [
   {
     label: "Facebook",
-    href: "https://www.facebook.com/GoldenWorldFashion",
+    href: "https://www.facebook.com/GoldenWorldFashion/",
     path: "M14 9h3V6h-3c-2.2 0-4 1.8-4 4v2H8v3h2v7h3v-7h2.6L16 12h-3V10c0-.6.4-1 1-1Z",
+  },
+  {
+    label: "TikTok",
+    href: "https://www.tiktok.com/@goldenworldfashion",
+    path: "M14.5 3c.4 2.6 1.9 4.4 4.5 4.7v3.1c-1.5 0-2.9-.5-4.1-1.3v6.2A6.3 6.3 0 1 1 8.2 9.6v3.2a3.2 3.2 0 1 0 2.3 3.1V3h4Z",
   },
   {
     label: "WhatsApp",

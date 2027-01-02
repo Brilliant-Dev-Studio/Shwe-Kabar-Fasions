@@ -37,7 +37,7 @@ export function ProductCard({ product }: { product: Product }) {
         <Link href={`/product/${product.id}`} className="absolute inset-0">
           <ProductImage
             product={product}
-            sizes="(min-width: 1024px) 320px, 50vw"
+            sizes="(min-width: 1024px) 280px, (min-width: 640px) 220px, 46vw"
             className="transition-transform duration-500 group-hover:scale-[1.04]"
           />
         </Link>
@@ -51,7 +51,7 @@ export function ProductCard({ product }: { product: Product }) {
           onClick={() => toggleWish(product.id)}
           aria-pressed={wished}
           aria-label={`Save ${product.name}`}
-          className={`absolute top-2.5 right-2.5 grid size-9 place-items-center rounded-full bg-white/90 text-sky-deep backdrop-blur transition-colors ${wished ? "text-brand-red" : "hover:text-brand-red"}`}
+          className={`absolute top-2.5 right-2.5 grid size-9 place-items-center rounded-full bg-white/90 backdrop-blur transition-colors ${wished ? "text-brand-red" : "text-sky-deep hover:text-brand-red"}`}
         >
           <Icon name="heart" className="size-[18px]" filled={wished} />
         </button>
@@ -99,7 +99,7 @@ export function ProductCard({ product }: { product: Product }) {
             aria-label={`Add ${product.name} to cart`}
             aria-expanded={product.sizes.length > 1 ? picking : undefined}
             className={`grid size-9 shrink-0 place-items-center rounded-full transition-colors sm:size-10 ${
-              added ? "bg-lime text-ink" : "bg-sky-deep text-white hover:bg-sky-dark"
+              added ? "bg-white text-brand-red ring-1 ring-brand-red" : "bg-sky-deep text-white hover:bg-sky-dark"
             }`}
           >
             <Icon name={added ? "check" : "plus"} className="size-[18px]" />

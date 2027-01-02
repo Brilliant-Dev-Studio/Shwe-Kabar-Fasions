@@ -4,7 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { CategoryIcon, Icon } from "@/components/icons";
+import { CategoryIllustration } from "@/components/category-illustration";
+import { Icon } from "@/components/icons";
 import { useStore } from "@/components/store-context";
 import { categories, clothingLines, formatPrice, searchProducts, type Category } from "@/lib/catalog";
 
@@ -92,7 +93,7 @@ function SearchBox({ onDone, autoFocus }: { onDone?: () => void; autoFocus?: boo
         }}
         placeholder="Search products"
         aria-label="Search products"
-        className="min-w-0 flex-1 bg-transparent text-sm text-brand-red outline-none placeholder:text-brand-red/50"
+        className="min-w-0 flex-1 appearance-none bg-transparent text-sm text-brand-red outline-none ring-0 placeholder:text-brand-red/50 focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0"
       />
       {showList && (
         <ul
@@ -132,31 +133,40 @@ function SearchBox({ onDone, autoFocus }: { onDone?: () => void; autoFocus?: boo
 }
 
 function MegaMenu({ onPick }: { onPick: () => void }) {
+  const lines = categories.filter((category) => clothingLines.includes(category.id));
   return (
-    <div className="wrap absolute inset-x-0 top-full">
-      <div className="grid max-h-[75svh] grid-cols-5 gap-3 overflow-y-auto rounded-[28px] bg-white p-5 shadow-[0_20px_60px_-20px_rgb(22_35_46/0.3)] ring-1 ring-line">
-        {categories
-          .filter((category) => clothingLines.includes(category.id))
-          .map((category) => (
-            <div key={category.id} className="rounded-2xl p-3 transition-colors hover:bg-lime-pale">
+    <div className="wrap absolute inset-x-0 top-full pt-2">
+      <div className="overflow-hidden rounded-[28px] bg-white shadow-[0_20px_60px_-20px_rgb(22_35_46/0.3)] ring-1 ring-line">
+        <div className="grid max-h-[75svh] grid-cols-5 overflow-y-auto">
+          {lines.map((category, index) => (
+            <div
+              key={category.id}
+              className={`flex min-h-[280px] flex-col px-5 py-5 ${index > 0 ? "border-l border-line" : ""}`}
+            >
               <Link
                 href={`/category/${category.id}`}
                 onClick={onPick}
-                className="flex items-center gap-2 text-left text-sm font-semibold text-sky-deep hover:text-sky-dark"
+                className="flex items-center gap-3 rounded-2xl p-1 text-left hover:bg-[#f6f0e4]"
               >
-                <CategoryIcon id={category.id} className="size-5 shrink-0 text-sky-deep" />
-                <span>
-                  {category.name}
-                  <span className="mt-0.5 block text-xs font-medium">{category.nameEn}</span>
+                <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[#f6f0e4]">
+                  <CategoryIllustration id={category.id} className="size-9" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block font-myanmar text-[15px] leading-snug font-semibold whitespace-nowrap text-sky-deep">
+                    {category.name}
+                  </span>
+                  <span className="mt-0.5 block text-xs font-medium text-sky-deep/80">
+                    {category.nameEn}
+                  </span>
                 </span>
               </Link>
-              <ul className="mt-2 space-y-0.5">
+              <ul className="mt-4 flex flex-1 flex-col gap-1">
                 {category.subcategories.map((sub) => (
                   <li key={sub.id}>
                     <Link
                       href={`/category/${category.id}?sub=${sub.id}`}
                       onClick={onPick}
-                      className="text-left text-[13px] text-sky-deep hover:text-sky-dark"
+                      className="flex h-9 items-center rounded-xl px-3 text-[13px] whitespace-nowrap text-sky-deep hover:bg-sky-pale hover:text-sky-dark"
                     >
                       {sub.name}
                     </Link>
@@ -165,6 +175,7 @@ function MegaMenu({ onPick }: { onPick: () => void }) {
               </ul>
             </div>
           ))}
+        </div>
       </div>
     </div>
   );
@@ -217,8 +228,8 @@ function MobileMenu({ onClose }: { onClose: () => void }) {
         {tab === "categories" && !open &&
           lines.map((category) => (
             <button key={category.id} type="button" onClick={() => setOpen(category)} className={row}>
-              <span className="grid size-10 place-items-center rounded-2xl bg-white text-sky-deep">
-                <CategoryIcon id={category.id} className="size-5" />
+              <span className="grid size-10 place-items-center rounded-2xl bg-white">
+                <CategoryIllustration id={category.id} className="size-8" />
               </span>
               <span className="flex-1">
                 {category.name} · {category.nameEn}

@@ -3,7 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { CategoryIcon, Icon } from "@/components/icons";
+import { CategoryIllustration } from "@/components/category-illustration";
+import { Icon } from "@/components/icons";
 import { ProductCard } from "@/components/product-card";
 import {
   bestSellers,
@@ -12,15 +13,37 @@ import {
   discountOf,
   formatPrice,
   getCategory,
+  productsInCategory,
   saleItems,
   type CategoryId,
+  type Product,
 } from "@/lib/catalog";
 
-const grid = "grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4";
 const lines = categories.filter((category) => clothingLines.includes(category.id));
 const homeCategories = (
   ["men", "women", "boys", "girls", "umbrella", "raincoat", "blanket", "mosquito-net", "towel", "underwear", "gloves", "socks"] as const
 ).map((id) => getCategory(id)!);
+const homeLines = [
+  { id: "men" as const, title: "အမျိုးသားဝတ် (Men)" },
+  { id: "women" as const, title: "အမျိုးသမီးဝတ် (Women)" },
+  { id: "boys" as const, title: "ကျား ကလေးဝတ် (Boys)" },
+  { id: "girls" as const, title: "မ ကလေးဝတ် (Girls)" },
+];
+
+function ProductRow({ products }: { products: Product[] }) {
+  return (
+    <div className="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain pb-2 sm:gap-4">
+      {products.map((product) => (
+        <div
+          key={product.id}
+          className="w-[calc((100%-0.75rem)/2.15)] shrink-0 snap-start sm:w-[220px] lg:w-[calc((100%-3rem)/4.15)]"
+        >
+          <ProductCard product={product} />
+        </div>
+      ))}
+    </div>
+  );
+}
 
 function SectionHead({ title, href }: { title: string; href?: string }) {
   return (
@@ -142,8 +165,8 @@ function Categories() {
                 onClick={() => setActiveId(category.id)}
                 className="group flex w-full flex-col items-center gap-2 text-center"
               >
-                <span className={`grid size-16 place-items-center rounded-[22px] transition-all duration-200 group-hover:-translate-y-1 lg:size-[72px] ${on ? "bg-sky-deep text-white" : tints[index % 3]}`}>
-                  <CategoryIcon id={category.id} className="size-7 lg:size-8" />
+                <span className={`grid size-16 place-items-center rounded-[22px] transition-all duration-200 group-hover:-translate-y-1 lg:size-[72px] ${on ? "bg-white ring-2 ring-sky-deep ring-offset-2 ring-offset-[#f6f0e4]" : tints[index % 3]}`}>
+                  <CategoryIllustration id={category.id} className="size-11 lg:size-12" />
                 </span>
                 <span className={`text-xs leading-snug ${on ? "font-semibold text-sky-dark" : "font-medium"}`}>{category.name}</span>
               </button>
@@ -192,12 +215,24 @@ function BestSelling() {
           </button>
         ))}
       </div>
-      <div className={grid}>
-        {shown.map((product) => (
-          <ProductCard key={product.id} product={product} />
-        ))}
-      </div>
+      <ProductRow products={shown} />
     </section>
+  );
+}
+
+function LineSections() {
+  return (
+    <>
+      {homeLines.map((line) => {
+        const items = productsInCategory(line.id);
+        return (
+          <section key={line.id} id={`line-${line.id}`} className="wrap pb-14 lg:pb-20">
+            <SectionHead title={line.title} href={`/category/${line.id}`} />
+            <ProductRow products={items} />
+          </section>
+        );
+      })}
+    </>
   );
 }
 
@@ -216,11 +251,7 @@ function SaleItems() {
             View all <Icon name="chevron" className="size-4" />
           </Link>
         </div>
-        <div className={grid}>
-          {featured.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
+        <ProductRow products={featured} />
       </div>
     </section>
   );
@@ -232,6 +263,7 @@ export function HomeContent() {
       <Hero />
       <Categories />
       <BestSelling />
+      <LineSections />
       <SaleItems />
     </main>
   );

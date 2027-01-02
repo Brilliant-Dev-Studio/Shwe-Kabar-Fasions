@@ -4,7 +4,7 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
-  allowedDevOrigins: ["127.0.0.1", "192.168.100.130"],
+  allowedDevOrigins: ["127.0.0.1", "192.168.100.130", "192.168.100.147"],
   turbopack: {
     rules: {
       "*.css": {

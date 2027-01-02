@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
+import { CategoryIllustration } from "@/components/category-illustration";
 import { ProductCard } from "@/components/product-card";
 import {
   categories,
@@ -36,6 +37,8 @@ function FilterPanel({
   onSaleOnly,
   onSort,
   onClear,
+  categoryCounts,
+  listingCount,
 }: {
   lines: typeof categories;
   categoryId: CategoryId | "all";
@@ -51,7 +54,10 @@ function FilterPanel({
   onSaleOnly: (value: boolean) => void;
   onSort: (value: SortId) => void;
   onClear: () => void;
+  categoryCounts: Record<string, number>;
+  listingCount: number;
 }) {
+  const row = "flex cursor-pointer items-center gap-2 rounded-2xl px-2 py-1.5 text-sm hover:bg-[#f6f0e4]";
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-3">
@@ -63,8 +69,8 @@ function FilterPanel({
 
       <fieldset>
         <legend className="mb-3 text-sm font-semibold">Category</legend>
-        <div className="space-y-1.5">
-          <label className="flex cursor-pointer items-center gap-2 text-sm">
+        <div className="space-y-1">
+          <label className={`${row} ${categoryId === "all" ? "bg-sky-pale" : ""}`}>
             <input
               type="radio"
               name="listing-category"
@@ -72,10 +78,14 @@ function FilterPanel({
               onChange={() => onCategory("all")}
               className="accent-sky-deep"
             />
-            All lines
+            <span className="min-w-0 flex-1">All lines</span>
+            <span className="text-xs text-sky-deep">{listingCount}</span>
           </label>
           {lines.map((category) => (
-            <label key={category.id} className="flex cursor-pointer items-center gap-2 text-sm">
+            <label
+              key={category.id}
+              className={`${row} ${categoryId === category.id ? "bg-sky-pale" : ""}`}
+            >
               <input
                 type="radio"
                 name="listing-category"
@@ -83,9 +93,12 @@ function FilterPanel({
                 onChange={() => onCategory(category.id)}
                 className="accent-sky-deep"
               />
-              <span>
-                {category.name} · {category.nameEn}
+              <CategoryIllustration id={category.id} className="size-8 shrink-0" />
+              <span className="min-w-0 flex-1 leading-snug">
+                {category.name}
+                <span className="mt-0.5 block text-xs">{category.nameEn}</span>
               </span>
+              <span className="text-xs text-sky-deep">{categoryCounts[category.id] ?? 0}</span>
             </label>
           ))}
         </div>
@@ -95,7 +108,7 @@ function FilterPanel({
         <legend className="mb-3 text-sm font-semibold">Price range</legend>
         <div className="grid grid-cols-2 gap-2">
           <label className="text-xs">
-            Min
+            Min (MMK)
             <input
               type="number"
               inputMode="numeric"
@@ -108,7 +121,7 @@ function FilterPanel({
             />
           </label>
           <label className="text-xs">
-            Max
+            Max (MMK)
             <input
               type="number"
               inputMode="numeric"
@@ -126,7 +139,7 @@ function FilterPanel({
         </p>
       </fieldset>
 
-      <label className="flex cursor-pointer items-center gap-2 text-sm font-medium">
+      <label className="flex cursor-pointer items-center gap-2 rounded-2xl px-2 py-1.5 text-sm font-medium hover:bg-[#f6f0e4]">
         <input
           type="checkbox"
           checked={saleOnly}
@@ -180,6 +193,13 @@ export function ListingPage({
   const priceFloor = products.length ? Math.min(...products.map((product) => product.price)) : 0;
   const priceCeil = products.length ? Math.max(...products.map((product) => product.price)) : 0;
   const lines = categories.filter((category) => products.some((product) => product.categoryId === category.id) || clothingLines.includes(category.id));
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const product of products) {
+      counts[product.categoryId] = (counts[product.categoryId] ?? 0) + 1;
+    }
+    return counts;
+  }, [products]);
 
   const shown = useMemo(() => {
     const min = minPrice === "" ? null : Number(minPrice);
@@ -229,6 +249,8 @@ export function ListingPage({
       onSaleOnly={setSaleOnly}
       onSort={setSort}
       onClear={clear}
+      categoryCounts={categoryCounts}
+      listingCount={products.length}
     />
   );
 
@@ -271,7 +293,7 @@ export function ListingPage({
         </button>
       </div>
 
-      <div className="mt-8 grid items-start gap-6 lg:grid-cols-[240px_1fr]">
+      <div className="mt-8 grid items-start gap-6 lg:grid-cols-[280px_1fr]">
         <aside className={`rounded-[28px] bg-white p-5 lg:sticky lg:top-28 lg:block ${open ? "block" : "hidden"}`}>{panel}</aside>
         <div>
           {shown.length ? (

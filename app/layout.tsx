@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
 import { Noto_Sans_Myanmar, Poppins } from "next/font/google";
-import { CartDrawer } from "@/components/cart-drawer";
-import { Footer } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
-import { StoreProvider } from "@/components/store-context";
+import { StorefrontChrome } from "@/components/storefront-chrome";
 import "./globals.css";
 
 const poppins = Poppins({
@@ -28,12 +25,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="my" className={`${poppins.variable} ${myanmar.variable} antialiased`}>
       <body>
-        <StoreProvider>
-          <SiteHeader />
-          {children}
-          <Footer />
-          <CartDrawer />
-        </StoreProvider>
+        <StorefrontChrome>{children}</StorefrontChrome>
       </body>
     </html>
   );

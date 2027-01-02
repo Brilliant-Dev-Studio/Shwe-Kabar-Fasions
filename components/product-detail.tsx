@@ -16,6 +16,12 @@ import {
   type Product,
 } from "@/lib/catalog";
 
+function sizeRangeLabel(sizes: string[]) {
+  if (sizes.length === 0) return "—";
+  if (sizes.length === 1) return sizes[0];
+  return `${sizes[0]} – ${sizes[sizes.length - 1]}`;
+}
+
 export function ProductDetail({ product }: { product: Product }) {
   const { addToCart, toggleWish, wishlist, setCartOpen } = useStore();
   const [size, setSize] = useState(product.sizes[0]);
@@ -33,6 +39,9 @@ export function ProductDetail({ product }: { product: Product }) {
   const stock = stockFor(product, size);
   const related = relatedProducts(product);
   const current = gallery[Math.min(active, gallery.length - 1)] ?? product.image;
+  const reviewCount = 0;
+  const sizeRange = sizeRangeLabel(product.sizes);
+  const productCode = `${product.sku}-${size.replace(/\s+/g, "").toUpperCase()}`;
 
   const chooseSize = (option: string) => {
     setSize(option);
@@ -49,12 +58,18 @@ export function ProductDetail({ product }: { product: Product }) {
     setOrigin(`${x}% ${y}%`);
   };
 
+  const addCurrentToCart = () => {
+    addToCart(product, size, qty);
+    setAdded(true);
+    setCartOpen(true);
+  };
+
   return (
-    <main className="wrap py-10 lg:py-14">
+    <main className="wrap py-6 lg:py-14">
       <Link href={category ? `/category/${category.id}` : "/shop"} className="text-sm text-sky-deep">
         {category ? `${category.name} · ${category.nameEn}` : "Shop"}
       </Link>
-      <div className="mt-6 grid items-start gap-8 lg:grid-cols-[minmax(0,45%)_minmax(0,1fr)]">
+      <div className="mt-4 grid items-start gap-6 lg:mt-6 lg:grid-cols-[minmax(0,45%)_minmax(0,1fr)] lg:gap-8">
         <div className="mx-auto w-full lg:mx-0">
           <button
             type="button"
@@ -112,14 +127,47 @@ export function ProductDetail({ product }: { product: Product }) {
           </p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">{product.name}</h1>
           <p className="mt-1 font-myanmar text-xl">{product.nameMy}</p>
-          <p className="mt-4 max-w-xl">{product.description}</p>
-          <p className="mt-6 text-2xl font-bold">
+          <p className="mt-3 text-sm">
+            Customer reviews · {reviewCount} {reviewCount === 1 ? "review" : "reviews"}
+          </p>
+          <p className="mt-4 text-2xl font-bold">
             {formatPrice(product.price)}
             {product.compareAt ? (
               <s className="ml-3 text-base font-medium opacity-70">{formatPrice(product.compareAt)}</s>
             ) : null}
           </p>
           {discount > 0 ? <p className="mt-1 text-sm">Save {discount}% · Sale price</p> : null}
+
+          <dl className="mt-5 grid gap-3 rounded-[24px] bg-white p-4 text-sm sm:grid-cols-2">
+            <div>
+              <dt className="font-semibold">Category</dt>
+              <dd>
+                {category ? (
+                  <Link href={`/category/${category.id}`} className="text-sky-deep">
+                    {category.name} · {category.nameEn}
+                  </Link>
+                ) : (
+                  "Shop"
+                )}
+              </dd>
+            </div>
+            <div>
+              <dt className="font-semibold">Size range</dt>
+              <dd>{sizeRange}</dd>
+            </div>
+            <div>
+              <dt className="font-semibold">Product code / SKU</dt>
+              <dd>{productCode}</dd>
+            </div>
+            <div>
+              <dt className="font-semibold">Availability</dt>
+              <dd>
+                {stock} in stock for size {size}
+              </dd>
+            </div>
+          </dl>
+
+          <p className="mt-5 max-w-xl">{product.description}</p>
 
           {product.colors.length > 0 ? (
             <>
@@ -162,35 +210,30 @@ export function ProductDetail({ product }: { product: Product }) {
           </div>
 
           <p className="mt-6 text-sm font-semibold">Quantity</p>
-          <div className="mt-2 flex h-11 w-32 items-center justify-between rounded-full bg-white px-2">
+          <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="flex h-12 w-36 items-center justify-between rounded-full bg-white px-2">
+              <button
+                type="button"
+                aria-label="Decrease quantity"
+                onClick={() => setQty((value) => Math.max(1, value - 1))}
+                className="grid size-8 place-items-center text-sky-deep"
+              >
+                <Icon name="minus" className="size-4" />
+              </button>
+              <span className="text-sm font-semibold">{qty}</span>
+              <button
+                type="button"
+                aria-label="Increase quantity"
+                onClick={() => setQty((value) => Math.min(stock, value + 1))}
+                className="grid size-8 place-items-center text-sky-deep"
+              >
+                <Icon name="plus" className="size-4" />
+              </button>
+            </div>
             <button
               type="button"
-              aria-label="Decrease quantity"
-              onClick={() => setQty((value) => Math.max(1, value - 1))}
-              className="grid size-8 place-items-center text-sky-deep"
-            >
-              <Icon name="minus" className="size-4" />
-            </button>
-            <span className="text-sm font-semibold">{qty}</span>
-            <button
-              type="button"
-              aria-label="Increase quantity"
-              onClick={() => setQty((value) => Math.min(stock, value + 1))}
-              className="grid size-8 place-items-center text-sky-deep"
-            >
-              <Icon name="plus" className="size-4" />
-            </button>
-          </div>
-
-          <div className="mt-8 flex flex-wrap gap-3">
-            <button
-              type="button"
-              onClick={() => {
-                addToCart(product, size, qty);
-                setAdded(true);
-                setCartOpen(true);
-              }}
-              className="btn bg-lime text-ink hover:bg-white"
+              onClick={addCurrentToCart}
+              className="btn h-12 w-full bg-lime text-ink hover:bg-white sm:min-w-52 sm:flex-1"
             >
               {added ? "Added to cart" : "Add to cart"}
             </button>
@@ -198,22 +241,14 @@ export function ProductDetail({ product }: { product: Product }) {
               type="button"
               onClick={() => toggleWish(product.id)}
               aria-pressed={wished}
-              className="btn bg-white text-sky-deep"
+              className="btn h-12 w-full bg-white text-sky-deep sm:w-auto"
             >
-              <Icon name="heart" className="size-4" filled={wished} />
+              <Icon name="heart" className={wished ? "size-4 text-brand-red" : "size-4"} filled={wished} />
               {wished ? "Saved" : "Wishlist"}
             </button>
           </div>
 
           <dl className="mt-8 grid gap-3 rounded-[24px] bg-white p-5 text-sm sm:grid-cols-2">
-            <div>
-              <dt className="font-semibold">Availability</dt>
-              <dd>{stock} in stock for size {size}</dd>
-            </div>
-            <div>
-              <dt className="font-semibold">SKU</dt>
-              <dd>{product.sku}-{size.replace(/\s+/g, "").toUpperCase()}</dd>
-            </div>
             <div>
               <dt className="font-semibold">Material</dt>
               <dd>{product.material}</dd>
