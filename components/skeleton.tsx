@@ -1,7 +1,3 @@
-"use client";
-
-import { usePathname } from "next/navigation";
-
 export function Bone({ className = "" }: { className?: string }) {
   return <div className={`animate-pulse rounded-2xl bg-[#eadfcb] ${className}`} aria-hidden />;
 }
@@ -48,53 +44,7 @@ export function ProductRowSkeleton({ count = 4 }: { count?: number }) {
   );
 }
 
-function pageSkeleton(pathname: string) {
-  if (pathname.startsWith("/admin/login")) return null;
-  if (pathname === "/admin") return <AdminDashboardSkeleton />;
-  if (pathname.startsWith("/admin")) return <AdminListSkeleton />;
-  if (pathname.startsWith("/product/")) return <ProductDetailSkeleton />;
-  if (pathname.startsWith("/cart")) return <CartSkeleton />;
-  if (pathname.startsWith("/login") || pathname.startsWith("/account") || pathname.startsWith("/orders")) {
-    return (
-      <main className="wrap min-h-[70svh] py-10 lg:py-14" aria-busy="true" aria-label="Loading account">
-        <Bone className="h-4 w-24 rounded-full" />
-        <Bone className="mt-4 h-9 w-40 rounded-full" />
-        <Bone className="mt-8 h-56 w-full max-w-md rounded-[28px]" />
-      </main>
-    );
-  }
-  if (pathname === "/") return <HomeSkeleton />;
-  return <ListingSkeleton />;
-}
-
 export function StorefrontChromeSkeleton() {
-  const pathname = usePathname() || "/";
-  const admin = pathname.startsWith("/admin");
-
-  if (admin) {
-    return (
-      <div className="flex min-h-svh bg-zinc-50">
-        <aside className="hidden w-56 shrink-0 border-r border-line bg-white sm:block">
-          <div className="flex h-16 items-center border-b border-line px-5">
-            <AdminBone className="h-3 w-16" />
-          </div>
-          <div className="space-y-2 px-3 py-4">
-            {Array.from({ length: 4 }, (_, index) => (
-              <AdminBone key={index} className="h-9 w-full" />
-            ))}
-          </div>
-        </aside>
-        <div className="min-w-0 flex-1">
-          <div className="flex h-14 items-center justify-between border-b border-line bg-white px-4 sm:h-16 sm:px-6">
-            <AdminBone className="h-8 w-28" />
-            <AdminBone className="h-9 w-9 sm:hidden" />
-          </div>
-          {pageSkeleton(pathname)}
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="min-h-svh bg-[#f6f0e4]">
       <div className="border-b border-line/70 bg-white/90">
@@ -105,7 +55,7 @@ export function StorefrontChromeSkeleton() {
           <Bone className="size-10 rounded-full" />
         </div>
       </div>
-      {pageSkeleton(pathname)}
+      <ListingSkeleton />
     </div>
   );
 }

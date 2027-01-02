@@ -47,7 +47,7 @@ export function ProductDetail({ product, related = [] }: { product: Product; rel
   const gallery = useMemo(() => galleryFor(product, size), [product, size]);
   const stock = stockFor(product, size);
   const current = gallery[Math.min(active, gallery.length - 1)] ?? product.image;
-  const reviewCount = 0;
+  const reviewCount: number = 0;
   const sizeRange = sizeRangeLabel(product.sizes);
   const productCode = `${product.sku}-${size.replace(/\s+/g, "").toUpperCase()}`;
 
