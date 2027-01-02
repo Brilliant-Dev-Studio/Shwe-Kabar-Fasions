@@ -3,12 +3,15 @@
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { ProductImage } from "@/components/product-card";
+import { CartSkeleton } from "@/components/skeleton";
 import { useStore } from "@/components/store-context";
 import { formatPrice } from "@/lib/catalog";
 
 export function CartView() {
-  const { cart, changeQty, removeFromCart } = useStore();
+  const { cart, changeQty, removeFromCart, ready, cartReady } = useStore();
   const total = cart.reduce((sum, line) => sum + line.product.price * line.qty, 0);
+
+  if (!ready || !cartReady) return <CartSkeleton />;
 
   return (
     <main className="wrap min-h-[70svh] py-10 lg:py-14">

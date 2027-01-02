@@ -1,11 +1,14 @@
 "use client";
 
 import { ListingPage } from "@/components/listing-page";
+import { ListingSkeleton } from "@/components/skeleton";
 import { useStore } from "@/components/store-context";
-import { products } from "@/lib/catalog";
+import { useCatalog } from "@/components/catalog-context";
 
 export function WishlistView() {
-  const { wishlist } = useStore();
+  const { wishlist, ready } = useStore();
+  const { products } = useCatalog();
+  if (!ready) return <ListingSkeleton titleWidth="w-36" />;
   const saved = products.filter((product) => wishlist.includes(product.id));
   return (
     <ListingPage

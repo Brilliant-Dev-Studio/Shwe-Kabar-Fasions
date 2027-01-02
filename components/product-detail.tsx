@@ -5,16 +5,24 @@ import Link from "next/link";
 import { useMemo, useState, type MouseEvent } from "react";
 import { Icon } from "@/components/icons";
 import { ProductCard } from "@/components/product-card";
+import { useCategories } from "@/components/categories-context";
 import { useStore } from "@/components/store-context";
 import {
   discountOf,
   formatPrice,
   galleryFor,
-  getCategory,
-  relatedProducts,
   stockFor,
   type Product,
 } from "@/lib/catalog";
+
+function DetailImage({ src, alt, className, style }: { src: string; alt: string; className?: string; style?: React.CSSProperties }) {
+  if (src.startsWith("data:") || src.startsWith("blob:")) {
+    // Admin preview uploads stay in the database as data URLs.
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={src} alt={alt} className={`absolute inset-0 h-full w-full ${className ?? ""}`} style={style} />;
+  }
+  return <Image src={src} alt={alt} fill sizes="(min-width: 1024px) 45vw, 100vw" className={className} style={style} preload />;
+}
 
 function sizeRangeLabel(sizes: string[]) {
   if (sizes.length === 0) return "—";
@@ -22,8 +30,9 @@ function sizeRangeLabel(sizes: string[]) {
   return `${sizes[0]} – ${sizes[sizes.length - 1]}`;
 }
 
-export function ProductDetail({ product }: { product: Product }) {
+export function ProductDetail({ product, related = [] }: { product: Product; related?: Product[] }) {
   const { addToCart, toggleWish, wishlist, setCartOpen } = useStore();
+  const { categories } = useCategories();
   const [size, setSize] = useState(product.sizes[0]);
   const [color, setColor] = useState(product.colors[0]?.name ?? "");
   const [qty, setQty] = useState(1);
@@ -32,12 +41,11 @@ export function ProductDetail({ product }: { product: Product }) {
   const [hoverZoom, setHoverZoom] = useState(false);
   const [clickZoom, setClickZoom] = useState(false);
   const [origin, setOrigin] = useState("50% 50%");
-  const category = getCategory(product.categoryId);
+  const category = categories.find((item) => item.id === product.categoryId);
   const discount = discountOf(product);
   const wished = wishlist.includes(product.id);
   const gallery = useMemo(() => galleryFor(product, size), [product, size]);
   const stock = stockFor(product, size);
-  const related = relatedProducts(product);
   const current = gallery[Math.min(active, gallery.length - 1)] ?? product.image;
   const reviewCount = 0;
   const sizeRange = sizeRangeLabel(product.sizes);
@@ -81,18 +89,15 @@ export function ProductDetail({ product }: { product: Product }) {
             onMouseMove={moveZoom}
             className="relative block aspect-[4/5] w-full cursor-zoom-in overflow-hidden rounded-[28px] bg-white"
           >
-            <Image
+            <DetailImage
               key={current}
               src={current}
               alt={`${product.name} in size ${size}`}
-              fill
-              sizes="(min-width: 1024px) 45vw, 100vw"
               className="object-cover transition-transform duration-150"
               style={{
                 transform: hoverZoom || clickZoom ? "scale(1.85)" : "scale(1)",
                 transformOrigin: origin,
               }}
-              preload
             />
             {discount > 0 ? (
               <span className="absolute top-4 left-4 rounded-full bg-brand-red px-3 py-1 text-sm font-semibold text-white">
@@ -116,7 +121,7 @@ export function ProductDetail({ product }: { product: Product }) {
                   index === active ? "ring-sky-deep" : "ring-transparent"
                 }`}
               >
-                <Image src={src} alt="" fill sizes="120px" className="object-cover" />
+                <DetailImage src={src} alt="" className="object-cover" />
               </button>
             ))}
           </div>
@@ -162,7 +167,7 @@ export function ProductDetail({ product }: { product: Product }) {
             <div>
               <dt className="font-semibold">Availability</dt>
               <dd>
-                {stock} in stock for size {size}
+                {stock > 0 ? `${stock} in stock for size ${size}` : "Out of stock"}
               </dd>
             </div>
           </dl>
@@ -233,9 +238,10 @@ export function ProductDetail({ product }: { product: Product }) {
             <button
               type="button"
               onClick={addCurrentToCart}
-              className="btn h-12 w-full bg-lime text-ink hover:bg-white sm:min-w-52 sm:flex-1"
+              disabled={stock <= 0}
+              className="btn h-12 w-full bg-lime text-ink hover:bg-white disabled:opacity-50 sm:min-w-52 sm:flex-1"
             >
-              {added ? "Added to cart" : "Add to cart"}
+              {stock <= 0 ? "Out of stock" : added ? "Added to cart" : "Add to cart"}
             </button>
             <button
               type="button"
@@ -281,13 +287,7 @@ export function ProductDetail({ product }: { product: Product }) {
           onClick={() => setClickZoom(false)}
         >
           <div className="relative h-[82vh] w-full max-w-3xl overflow-hidden rounded-[28px] bg-white">
-            <Image
-              src={current}
-              alt={`${product.name} zoomed`}
-              fill
-              sizes="90vw"
-              className="object-contain"
-            />
+            <DetailImage src={current} alt={`${product.name} zoomed`} className="object-contain" />
           </div>
         </div>
       ) : null}

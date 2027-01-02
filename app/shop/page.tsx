@@ -1,12 +1,23 @@
 import { ListingPage } from "@/components/listing-page";
-import { products } from "@/lib/catalog";
+import { ListingSkeleton } from "@/components/skeleton";
+import { loadVisibleShopProducts } from "@/lib/storefront-load";
+import { Suspense } from "react";
 
-export default function ShopPage() {
+async function ShopCatalog() {
+  const loaded = await loadVisibleShopProducts();
   return (
     <ListingPage
       title="All products"
-      products={products}
+      products={loaded.products}
       empty="No products yet."
     />
+  );
+}
+
+export default function ShopPage() {
+  return (
+    <Suspense fallback={<ListingSkeleton titleWidth="w-48" />}>
+      <ShopCatalog />
+    </Suspense>
   );
 }

@@ -3,10 +3,13 @@
 import {
   createContext,
   useContext,
+  useEffect,
+  useRef,
   useState,
   useSyncExternalStore,
   type ReactNode,
 } from "react";
+import { useCustomer } from "@/components/customer-context";
 import type { Product } from "@/lib/catalog";
 
 export type CartLine = { product: Product; size: string; qty: number };
@@ -20,6 +23,8 @@ type Store = {
   removeFromCart: (index: number) => void;
   wishlist: string[];
   toggleWish: (id: string) => void;
+  ready: boolean;
+  cartReady: boolean;
 };
 
 const StoreContext = createContext<Store | null>(null);
@@ -74,6 +79,18 @@ function getWishlistServerSnapshot() {
   return emptyWishlist;
 }
 
+function subscribeReady() {
+  return () => {};
+}
+
+function getReadySnapshot() {
+  return true;
+}
+
+function getReadyServerSnapshot() {
+  return false;
+}
+
 function writeWishlist(next: string[]) {
   wishlistIds = next;
   wishlistLoaded = true;
@@ -81,14 +98,89 @@ function writeWishlist(next: string[]) {
   emitWishlist();
 }
 
+function isCartLine(value: unknown): value is CartLine {
+  if (!value || typeof value !== "object") return false;
+  const line = value as CartLine;
+  return Boolean(line.product?.id && line.size && typeof line.qty === "number" && line.qty > 0);
+}
+
+function mergeCart(current: CartLine[], saved: CartLine[]) {
+  const next = [...saved];
+  for (const line of current) {
+    const index = next.findIndex((item) => item.product.id === line.product.id && item.size === line.size);
+    if (index === -1) next.push(line);
+    else next[index] = { ...next[index], qty: next[index].qty + line.qty };
+  }
+  return next;
+}
+
 export function StoreProvider({ children }: { children: ReactNode }) {
+  const { customer, ready: customerReady } = useCustomer();
   const [cart, setCart] = useState<CartLine[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
+  const customerId = customer?.id ?? null;
+  const hydratedFor = useRef<string | null>(null);
+  const [hydratedCustomerId, setHydratedCustomerId] = useState<string | null>(null);
   const wishlist = useSyncExternalStore(
     subscribeWishlist,
     getWishlistSnapshot,
     getWishlistServerSnapshot,
   );
+  const ready = useSyncExternalStore(subscribeReady, getReadySnapshot, getReadyServerSnapshot);
+  const cartReady = customerReady && (!customerId || hydratedCustomerId === customerId);
+
+  useEffect(() => {
+    if (!customerReady) return;
+    if (!customerId) {
+      hydratedFor.current = null;
+      return;
+    }
+    if (hydratedFor.current === customerId) return;
+    let cancelled = false;
+    fetch("/api/account/cart", { cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) return [];
+        const body = (await response.json()) as { lines?: unknown };
+        return Array.isArray(body.lines) ? body.lines.filter(isCartLine) : [];
+      })
+      .then((saved) => {
+        if (cancelled) return;
+        setCart((current) => mergeCart(current, saved));
+        hydratedFor.current = customerId;
+        setHydratedCustomerId(customerId);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        hydratedFor.current = customerId;
+        setHydratedCustomerId(customerId);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [customerId, customerReady]);
+
+  useEffect(() => {
+    if (!customerId || hydratedCustomerId !== customerId) return;
+    const save = () => {
+      void fetch("/api/account/cart", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lines: cart }),
+        keepalive: true,
+      });
+    };
+    const timer = window.setTimeout(save, 150);
+    const onHide = () => {
+      if (document.visibilityState === "hidden") save();
+    };
+    window.addEventListener("pagehide", save);
+    document.addEventListener("visibilitychange", onHide);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("pagehide", save);
+      document.removeEventListener("visibilitychange", onHide);
+    };
+  }, [cart, hydratedCustomerId, customerId]);
 
   const addToCart = (product: Product, size: string, qty = 1) =>
     setCart((lines) => {
@@ -132,6 +224,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         removeFromCart,
         wishlist,
         toggleWish,
+        ready,
+        cartReady,
       }}
     >
       {children}

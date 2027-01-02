@@ -1,31 +1,41 @@
 import type { Metadata } from "next";
-import { Noto_Sans_Myanmar, Poppins } from "next/font/google";
+import { Suspense } from "react";
 import { StorefrontChrome } from "@/components/storefront-chrome";
+import { StorefrontChromeSkeleton } from "@/components/skeleton";
+import { loadFilterCategories } from "@/lib/categories-db";
+import { loadVisibleShopProducts } from "@/lib/storefront-load";
+import "./fonts.css";
 import "./globals.css";
-
-const poppins = Poppins({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-poppins",
-  adjustFontFallback: false,
-});
-
-const myanmar = Noto_Sans_Myanmar({
-  subsets: ["myanmar"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-myanmar",
-});
 
 export const metadata: Metadata = {
   title: "Golden World | ရွှေကမ္ဘာ အထည်ဆိုင်",
   description: "မိသားစုဝတ်စုံ၊ ထီး၊ မိုးကာ၊ စောင်နှင့် အိမ်သုံးအထည်များ ဝယ်ယူရန် ရွှေကမ္ဘာ အထည်ဆိုင်",
 };
 
+async function StorefrontWithCategories({ children }: { children: React.ReactNode }) {
+  const [loaded, catalog] = await Promise.all([
+    loadFilterCategories(),
+    loadVisibleShopProducts(),
+  ]);
+  return (
+    <StorefrontChrome
+      categories={loaded.categories}
+      categoryError={loaded.error}
+      products={catalog.products}
+      catalogError={catalog.error}
+    >
+      {children}
+    </StorefrontChrome>
+  );
+}
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="my" className={`${poppins.variable} ${myanmar.variable} antialiased`}>
+    <html lang="my" className="antialiased">
       <body>
-        <StorefrontChrome>{children}</StorefrontChrome>
+        <Suspense fallback={<StorefrontChromeSkeleton />}>
+          <StorefrontWithCategories>{children}</StorefrontWithCategories>
+        </Suspense>
       </body>
     </html>
   );

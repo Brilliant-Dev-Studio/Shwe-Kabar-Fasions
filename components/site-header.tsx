@@ -4,10 +4,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { CategoryIllustration } from "@/components/category-illustration";
+import { CategoryBrowser } from "@/components/category-browser";
 import { Icon } from "@/components/icons";
 import { useStore } from "@/components/store-context";
-import { categories, clothingLines, formatPrice, searchProducts, type Category } from "@/lib/catalog";
+import { useCustomer } from "@/components/customer-context";
+import { useCatalog } from "@/components/catalog-context";
+import { useCategories } from "@/components/categories-context";
+import { formatPrice, type Category } from "@/lib/catalog";
+import { searchCatalog } from "@/lib/storefront-catalog";
+import { CategoryIllustration } from "@/components/category-illustration";
 
 export function Logo({ onClick }: { onClick?: () => void }) {
   return (
@@ -27,7 +32,9 @@ function SearchBox({ onDone, autoFocus }: { onDone?: () => void; autoFocus?: boo
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
-  const suggestions = query.trim() ? searchProducts(query).slice(0, 6) : [];
+  const { products } = useCatalog();
+  const { categories } = useCategories();
+  const suggestions = query.trim() ? searchCatalog(products, categories, query).slice(0, 6) : [];
   const showList = open && query.trim().length > 0;
 
   useEffect(() => {
@@ -132,60 +139,125 @@ function SearchBox({ onDone, autoFocus }: { onDone?: () => void; autoFocus?: boo
   );
 }
 
-function MegaMenu({ onPick }: { onPick: () => void }) {
-  const lines = categories.filter((category) => clothingLines.includes(category.id));
+function CategoryPanel({
+  categories,
+  error,
+  onPick,
+}: {
+  categories: Category[];
+  error?: string;
+  onPick: () => void;
+}) {
+  const router = useRouter();
+  const browse = categories.filter((category) => category.id !== "adult");
+  const [selectedId, setSelectedId] = useState(browse[0]?.id ?? null);
+  const selected = browse.find((category) => category.id === selectedId) ?? browse[0] ?? null;
+
+  if (error) {
+    return (
+      <div className="wrap absolute inset-x-0 top-full pt-3">
+        <div className="mx-auto w-[min(44rem,100%)] rounded-[28px] bg-white px-5 py-4 text-sm text-brand-red shadow-[0_18px_50px_-24px_rgb(22_35_46/0.35)] ring-1 ring-line">
+          Could not load categories. {error}
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="wrap absolute inset-x-0 top-full pt-2">
-      <div className="overflow-hidden rounded-[28px] bg-white shadow-[0_20px_60px_-20px_rgb(22_35_46/0.3)] ring-1 ring-line">
-        <div className="grid max-h-[75svh] grid-cols-5 overflow-y-auto">
-          {lines.map((category, index) => (
-            <div
-              key={category.id}
-              className={`flex min-h-[280px] flex-col px-5 py-5 ${index > 0 ? "border-l border-line" : ""}`}
-            >
-              <Link
-                href={`/category/${category.id}`}
-                onClick={onPick}
-                className="flex items-center gap-3 rounded-2xl p-1 text-left hover:bg-[#f6f0e4]"
-              >
-                <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[#f6f0e4]">
-                  <CategoryIllustration id={category.id} className="size-9" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block font-myanmar text-[15px] leading-snug font-semibold whitespace-nowrap text-sky-deep">
+    <div className="wrap absolute inset-x-0 top-full pt-3">
+      <div className="mx-auto grid w-[min(44rem,100%)] overflow-hidden rounded-[28px] bg-white shadow-[0_18px_50px_-24px_rgb(22_35_46/0.35)] ring-1 ring-line lg:grid-cols-[1.35fr_0.9fr]">
+        <div className="bg-[#f6f0e4]/70 p-3">
+          <p className="px-2 pb-2 text-[11px] font-semibold tracking-[0.14em] text-sky-deep uppercase">
+            Categories
+          </p>
+          <div className="grid grid-cols-2 gap-1.5">
+            {browse.map((category) => {
+              const on = category.id === selected?.id;
+              return (
+                <button
+                  key={category.id}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => {
+                    if (category.subcategories.length === 0) {
+                      onPick();
+                      router.push(`/category/${category.id}`);
+                      return;
+                    }
+                    setSelectedId(category.id);
+                  }}
+                  className={`flex min-w-0 items-center gap-2.5 rounded-2xl px-2.5 py-2 text-left transition-colors ${
+                    on
+                      ? "bg-white text-brand-red shadow-[0_6px_18px_-12px_rgb(22_35_46/0.35)] ring-1 ring-sky-deep/30"
+                      : "text-brand-red hover:bg-white/80"
+                  }`}
+                >
+                  <span className={`grid size-9 shrink-0 place-items-center rounded-xl ${on ? "bg-sky-pale" : "bg-white"}`}>
+                    <CategoryIllustration id={category.id} className="size-7" />
+                  </span>
+                  <span className={`min-w-0 font-myanmar text-[13px] leading-snug ${on ? "font-semibold" : "font-medium"}`}>
                     {category.name}
                   </span>
-                  <span className="mt-0.5 block text-xs font-medium text-sky-deep/80">
-                    {category.nameEn}
-                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        <div className="flex flex-col border-t border-line p-4 lg:border-t-0 lg:border-l">
+          {selected ? (
+            <>
+              <div className="mb-3 flex items-center gap-2.5">
+                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#f6f0e4]">
+                  <CategoryIllustration id={selected.id} className="size-7" />
                 </span>
+                <div className="min-w-0">
+                  <p className="font-myanmar text-[15px] leading-snug font-semibold text-brand-red">
+                    {selected.name}
+                  </p>
+                  <p className="text-[11px] font-medium text-sky-deep">{selected.nameEn}</p>
+                </div>
+              </div>
+              <Link
+                href={`/category/${selected.id}`}
+                onClick={onPick}
+                className="mb-2 flex h-9 items-center justify-between rounded-full bg-sky-deep px-3.5 text-sm font-medium text-white hover:bg-sky-dark"
+              >
+                အားလုံးကြည့်ရန်
+                <Icon name="chevron" className="size-4" />
               </Link>
-              <ul className="mt-4 flex flex-1 flex-col gap-1">
-                {category.subcategories.map((sub) => (
-                  <li key={sub.id}>
-                    <Link
-                      href={`/category/${category.id}?sub=${sub.id}`}
-                      onClick={onPick}
-                      className="flex h-9 items-center rounded-xl px-3 text-[13px] whitespace-nowrap text-sky-deep hover:bg-sky-pale hover:text-sky-dark"
-                    >
-                      {sub.name}
-                    </Link>
-                  </li>
+              <div className="flex flex-col">
+                {selected.subcategories.map((sub) => (
+                  <Link
+                    key={sub.id}
+                    href={`/category/${selected.id}?sub=${sub.id}`}
+                    onClick={onPick}
+                    className="flex h-9 items-center justify-between rounded-xl px-2.5 text-sm text-brand-red hover:bg-[#f6f0e4]"
+                  >
+                    <span className="font-myanmar">{sub.name}</span>
+                    <Icon name="chevron" className="size-3.5 text-sky-deep" />
+                  </Link>
                 ))}
-              </ul>
-            </div>
-          ))}
+              </div>
+            </>
+          ) : null}
         </div>
       </div>
     </div>
   );
 }
 
-function MobileMenu({ onClose }: { onClose: () => void }) {
+function MobileMenu({
+  categories,
+  error,
+  onClose,
+}: {
+  categories: Category[];
+  error?: string;
+  onClose: () => void;
+}) {
   const [tab, setTab] = useState<"main" | "categories">("categories");
-  const [open, setOpen] = useState<Category | null>(null);
+  const { customer } = useCustomer();
   const row = "flex w-full items-center gap-4 px-5 py-2.5 text-left text-[15px] text-sky-deep";
-  const lines = categories.filter((category) => clothingLines.includes(category.id));
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-[#f6f0e4] lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
@@ -204,10 +276,7 @@ function MobileMenu({ onClose }: { onClose: () => void }) {
             type="button"
             role="tab"
             aria-selected={tab === item}
-            onClick={() => {
-              setTab(item);
-              setOpen(null);
-            }}
+            onClick={() => setTab(item)}
             className={`h-10 rounded-full text-sm font-medium ${tab === item ? "bg-sky-deep text-white" : "text-sky-deep"}`}
           >
             {item === "main" ? "Main menu" : "Categories"}
@@ -222,39 +291,18 @@ function MobileMenu({ onClose }: { onClose: () => void }) {
             <Link href="/best-selling" className={row} onClick={onClose}>Best selling</Link>
             <Link href="/sale" className={row} onClick={onClose}>Sale items</Link>
             <Link href="/wishlist" className={row} onClick={onClose}>Wishlist</Link>
+            <Link href={customer ? "/account" : "/login"} className={row} onClick={onClose}>{customer ? "My account" : "Sign in"}</Link>
+            <Link href="/orders" className={row} onClick={onClose}>Orders</Link>
             <Link href="/cart" className={row} onClick={onClose}>Cart</Link>
           </>
         )}
-        {tab === "categories" && !open &&
-          lines.map((category) => (
-            <button key={category.id} type="button" onClick={() => setOpen(category)} className={row}>
-              <span className="grid size-10 place-items-center rounded-2xl bg-white">
-                <CategoryIllustration id={category.id} className="size-8" />
-              </span>
-              <span className="flex-1">
-                {category.name} · {category.nameEn}
-              </span>
-              <Icon name="chevron" className="size-4" />
-            </button>
-          ))}
-        {tab === "categories" && open && (
-          <div>
-            <button type="button" onClick={() => setOpen(null)} className={`${row} font-semibold`}>
-              <Icon name="back" className="size-4" /> {open.name}
-            </button>
-            <Link href={`/category/${open.id}`} className={row} onClick={onClose}>
-              အားလုံးကြည့်ရန်
-            </Link>
-            {open.subcategories.map((sub) => (
-              <Link
-                key={sub.id}
-                href={`/category/${open.id}?sub=${sub.id}`}
-                className={row}
-                onClick={onClose}
-              >
-                {sub.name}
-              </Link>
-            ))}
+        {tab === "categories" && (
+          <div className="mx-4 mb-6 overflow-hidden rounded-[24px] bg-white ring-1 ring-line">
+            <CategoryBrowser
+              categories={categories.filter((category) => category.id !== "adult")}
+              error={error}
+              onNavigate={onClose}
+            />
           </div>
         )}
       </div>
@@ -262,8 +310,15 @@ function MobileMenu({ onClose }: { onClose: () => void }) {
   );
 }
 
-export function SiteHeader() {
+export function SiteHeader({
+  categories,
+  categoryError,
+}: {
+  categories: Category[];
+  categoryError?: string;
+}) {
   const { cart, setCartOpen, wishlist } = useStore();
+  const { customer } = useCustomer();
   const [megaOpen, setMegaOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -324,6 +379,9 @@ export function SiteHeader() {
               <Icon name="heart" className="size-[18px]" />
               {wishlist.length > 0 && <Badge n={wishlist.length} />}
             </Link>
+            <Link href={customer ? "/account" : "/login"} aria-label={customer ? "My account" : "Sign in"} className={iconBtn} onClick={closeMenus}>
+              <Icon name="user" className="size-[18px]" />
+            </Link>
             <Link href="/cart" aria-label={`Cart, ${count} items`} className="relative grid size-10 place-items-center rounded-full bg-sky-deep text-white transition-colors hover:bg-sky-dark" onClick={closeMenus}>
               <Icon name="cart" className="size-[18px]" />
               {count > 0 && <Badge n={count} />}
@@ -343,10 +401,16 @@ export function SiteHeader() {
       )}
       {megaOpen && (
         <div className="hidden lg:block">
-          <MegaMenu onPick={() => setMegaOpen(false)} />
+          <CategoryPanel categories={categories} error={categoryError} onPick={() => setMegaOpen(false)} />
         </div>
       )}
-      {mobileOpen && <MobileMenu onClose={() => setMobileOpen(false)} />}
+      {mobileOpen && (
+        <MobileMenu
+          categories={categories}
+          error={categoryError}
+          onClose={() => setMobileOpen(false)}
+        />
+      )}
     </header>
   );
 }

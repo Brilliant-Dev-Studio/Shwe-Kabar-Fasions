@@ -1,11 +1,9 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { ProductDetail } from "@/components/product-detail";
-import { getProduct, products } from "@/lib/catalog";
-
-export function generateStaticParams() {
-  return products.map((product) => ({ id: product.id }));
-}
+import { ProductDetailSkeleton } from "@/components/skeleton";
+import { loadShopProduct, loadVisibleShopProducts } from "@/lib/storefront-load";
+import { relatedCatalogProducts } from "@/lib/storefront-catalog";
 
 async function ProductLoader({
   params,
@@ -13,20 +11,14 @@ async function ProductLoader({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const product = getProduct(id);
+  const [product, catalog] = await Promise.all([loadShopProduct(id), loadVisibleShopProducts()]);
   if (!product) notFound();
-  return <ProductDetail product={product} />;
+  return <ProductDetail product={product} related={relatedCatalogProducts(catalog.products, product)} />;
 }
 
 export default function ProductPage({ params }: PageProps<"/product/[id]">) {
   return (
-    <Suspense
-      fallback={
-        <main className="wrap py-14">
-          <p>Loading product…</p>
-        </main>
-      }
-    >
+    <Suspense fallback={<ProductDetailSkeleton />}>
       <ProductLoader params={params} />
     </Suspense>
   );

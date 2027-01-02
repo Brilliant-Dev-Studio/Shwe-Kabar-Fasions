@@ -81,6 +81,12 @@ const uiPaths = {
     </>
   ),
   swap: <path d="M4 8h14l-3-3M20 16H6l3 3" />,
+  user: (
+    <>
+      <circle cx="12" cy="8" r="3.2" />
+      <path d="M5 19.5a7 7 0 0 1 14 0" />
+    </>
+  ),
 };
 
 function Svg({ children, className, filled }: { children: ReactNode; className?: string; filled?: boolean }) {

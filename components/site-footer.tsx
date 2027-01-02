@@ -25,9 +25,9 @@ const columns = [
   {
     title: "Customer Area",
     links: [
-      { label: "My Account", href: "#" },
+      { label: "My Account", href: "/account" },
       { label: "Cart", href: "/cart" },
-      { label: "Orders", href: "#" },
+      { label: "Orders", href: "/orders" },
       { label: "Address", href: "#" },
     ],
   },
@@ -37,32 +37,32 @@ const social = [
   {
     label: "Facebook",
     href: "https://www.facebook.com/GoldenWorldFashion/",
-    path: "M14 9h3V6h-3c-2.2 0-4 1.8-4 4v2H8v3h2v7h3v-7h2.6L16 12h-3V10c0-.6.4-1 1-1Z",
+    icon: "/images/social/facebook.svg",
   },
   {
     label: "TikTok",
     href: "https://www.tiktok.com/@goldenworldfashion",
-    path: "M14.5 3c.4 2.6 1.9 4.4 4.5 4.7v3.1c-1.5 0-2.9-.5-4.1-1.3v6.2A6.3 6.3 0 1 1 8.2 9.6v3.2a3.2 3.2 0 1 0 2.3 3.1V3h4Z",
+    icon: "/images/social/tiktok.svg",
   },
   {
     label: "WhatsApp",
     href: "https://wa.me/959765118862",
-    path: "M12 3.2A8.3 8.3 0 0 0 4.8 16.7L4 20.8l4.2-.8A8.3 8.3 0 1 0 12 3.2Zm4.7 11.8c-.2.6-1.2 1.1-1.7 1.1-.4 0-.9.2-3-.9-2.5-1.3-4.1-3.8-4.2-4-.1-.2-1-1.3-1-2.5s.6-1.8.9-2c.2-.2.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .6l-.4.5c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.7-.1l.8-1c.2-.2.4-.2.6-.1l1.8.9c.2.1.4.2.4.3 0 .2 0 .8-.2 1.4Z",
+    icon: "/images/social/whatsapp.svg",
   },
   {
     label: "Instagram",
     href: "https://www.instagram.com/goldenworldfashionwholesale",
-    path: "M8 4h8a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4Zm8 1.8H8A2.2 2.2 0 0 0 5.8 8v8A2.2 2.2 0 0 0 8 18.2h8A2.2 2.2 0 0 0 18.2 16V8A2.2 2.2 0 0 0 16 5.8ZM12 8.4A3.6 3.6 0 1 1 8.4 12 3.6 3.6 0 0 1 12 8.4Zm0 1.6A2 2 0 1 0 14 12a2 2 0 0 0-2-2Zm4.3-3.1a.9.9 0 1 1-.9.9.9.9 0 0 1 .9-.9Z",
+    icon: "/images/social/instagram.svg",
   },
   {
     label: "Telegram",
     href: "https://t.me/GoldenWorldFashionWholesale",
-    path: "M20.7 4.4 3.9 10.8c-1.1.4-1.1 1.1-.2 1.4l4.3 1.3 1.6 5.1c.2.6.1.8.8.8.5 0 .7-.2 1-.5l2.4-2.3 4.9 3.6c.9.5 1.5.2 1.8-.8l3.2-15c.3-1.3-.5-1.8-1.5-1.4ZM9.3 13.6l8.6-5.4c.4-.3.8-.1.5.2l-7 6.3-.3 2.9-1.8-4Z",
+    icon: "/images/social/telegram.svg",
   },
   {
     label: "YouTube",
     href: "#",
-    path: "M21.6 7.2a2.7 2.7 0 0 0-1.9-1.9C18 5 12 5 12 5s-6 0-7.7.3A2.7 2.7 0 0 0 2.4 7.2 28 28 0 0 0 2 12a28 28 0 0 0 .4 4.8 2.7 2.7 0 0 0 1.9 1.9C6 19 12 19 12 19s6 0 7.7-.3a2.7 2.7 0 0 0 1.9-1.9A28 28 0 0 0 22 12a28 28 0 0 0-.4-4.8ZM10 15.2V8.8L15.5 12 10 15.2Z",
+    icon: "/images/social/youtube.svg",
   },
 ];
 
@@ -160,11 +160,11 @@ export function Footer() {
                 <a
                   href={item.href}
                   aria-label={item.label}
-                  className="grid size-10 place-items-center rounded-full bg-[#f6f0e4] text-ink hover:bg-brand-red hover:text-white"
+                  className="grid size-10 place-items-center rounded-full bg-[#f6f0e4] hover:bg-[#efe6d4]"
                 >
-                  <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
-                    <path fill="currentColor" d={item.path} />
-                  </svg>
+                  {/* Local brand SVGs are served as static files. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={item.icon} alt="" className="size-6 object-contain" />
                 </a>
               </li>
             ))}

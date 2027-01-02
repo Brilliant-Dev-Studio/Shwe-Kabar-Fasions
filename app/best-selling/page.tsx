@@ -1,12 +1,24 @@
 import { ListingPage } from "@/components/listing-page";
-import { bestSellers } from "@/lib/catalog";
+import { ListingSkeleton } from "@/components/skeleton";
+import { bestSellerProducts } from "@/lib/storefront-catalog";
+import { loadVisibleShopProducts } from "@/lib/storefront-load";
+import { Suspense } from "react";
 
-export default function BestSellingPage() {
+async function BestSellingCatalog() {
+  const loaded = await loadVisibleShopProducts();
   return (
     <ListingPage
       title="Best selling"
-      products={bestSellers}
+      products={bestSellerProducts(loaded.products)}
       empty="No best sellers yet."
     />
+  );
+}
+
+export default function BestSellingPage() {
+  return (
+    <Suspense fallback={<ListingSkeleton titleWidth="w-48" />}>
+      <BestSellingCatalog />
+    </Suspense>
   );
 }

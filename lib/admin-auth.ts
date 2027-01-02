@@ -26,9 +26,24 @@ export function getPreviewAdminServerSnapshot() {
 }
 
 export function signInPreviewAdmin(username: string, password: string) {
-  if (username.trim() !== PREVIEW_ADMIN_USER || password !== PREVIEW_ADMIN_PASSWORD) {
-    return false;
+  const trimmed = username.trim();
+  let matched = trimmed === PREVIEW_ADMIN_USER && password === PREVIEW_ADMIN_PASSWORD;
+  try {
+    const raw = window.localStorage.getItem("gw-admin-preview-data");
+    if (raw) {
+      const store = JSON.parse(raw) as {
+        admins?: Array<{ username: string; password: string }>;
+      };
+      if (store.admins?.length) {
+        matched = store.admins.some(
+          (admin) => admin.username === trimmed && admin.password === password,
+        );
+      }
+    }
+  } catch {
+    // Keep the default preview credentials when stored admin data cannot be read.
   }
+  if (!matched) return false;
   window.sessionStorage.setItem(ADMIN_SESSION_KEY, "1");
   emit();
   return true;

@@ -5,9 +5,15 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/icons";
 import { useStore } from "@/components/store-context";
-import { discountOf, formatPrice, getCategory, type Product } from "@/lib/catalog";
+import { useCategories } from "@/components/categories-context";
+import { discountOf, formatPrice, type Product } from "@/lib/catalog";
 
 export function ProductImage({ product, sizes, className = "" }: { product: Product; sizes: string; className?: string }) {
+  if (product.image.startsWith("data:") || product.image.startsWith("blob:")) {
+    // Admin preview uploads stay in the database as data URLs.
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={product.image} alt={product.name} className={`h-full w-full object-cover ${className}`} />;
+  }
   return <Image src={product.image} alt={product.name} fill sizes={sizes} className={`object-cover ${className}`} />;
 }
 
@@ -17,7 +23,8 @@ export function ProductCard({ product }: { product: Product }) {
   const [added, setAdded] = useState(false);
   const discount = discountOf(product);
   const wished = wishlist.includes(product.id);
-  const category = getCategory(product.categoryId);
+  const { categories } = useCategories();
+  const category = categories.find((item) => item.id === product.categoryId);
 
   useEffect(() => {
     if (!added) return;

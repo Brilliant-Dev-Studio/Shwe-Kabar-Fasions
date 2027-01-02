@@ -1,10 +1,8 @@
-import type { CategoryId } from "@/lib/catalog";
-
 export function CategoryIllustration({
   id,
   className,
 }: {
-  id: CategoryId;
+  id: string;
   className?: string;
 }) {
   return (

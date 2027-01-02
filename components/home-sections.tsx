@@ -7,22 +7,14 @@ import { CategoryIllustration } from "@/components/category-illustration";
 import { Icon } from "@/components/icons";
 import { ProductCard } from "@/components/product-card";
 import {
-  bestSellers,
-  categories,
   clothingLines,
   discountOf,
   formatPrice,
-  getCategory,
-  productsInCategory,
-  saleItems,
-  type CategoryId,
+  type Category,
   type Product,
 } from "@/lib/catalog";
+import { bestSellerProducts, productsInCategory, saleProducts } from "@/lib/storefront-catalog";
 
-const lines = categories.filter((category) => clothingLines.includes(category.id));
-const homeCategories = (
-  ["men", "women", "boys", "girls", "umbrella", "raincoat", "blanket", "mosquito-net", "towel", "underwear", "gloves", "socks"] as const
-).map((id) => getCategory(id)!);
 const homeLines = [
   { id: "men" as const, title: "အမျိုးသားဝတ် (Men)" },
   { id: "women" as const, title: "အမျိုးသမီးဝတ် (Women)" },
@@ -58,9 +50,20 @@ function SectionHead({ title, href }: { title: string; href?: string }) {
   );
 }
 
-function Hero() {
-  const maxOff = Math.max(...saleItems.map(discountOf));
-  const pick = bestSellers[0];
+function SlideImage({ src, alt, className }: { src: string; alt: string; className?: string }) {
+  if (src.startsWith("data:") || src.startsWith("blob:")) {
+    // Admin preview uploads stay in the database as data URLs.
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={src} alt={alt} className={className} />;
+  }
+  return <Image src={src} alt={alt} fill sizes="(min-width: 1024px) 70vw, 100vw" className={className} />;
+}
+
+function Hero({ products, browseCategories }: { products: Product[]; browseCategories: Category[] }) {
+  const saleItems = saleProducts(products);
+  const bestSellers = bestSellerProducts(products);
+  const maxOff = saleItems.length ? Math.max(...saleItems.map(discountOf)) : 0;
+  const pick = bestSellers[0] ?? products[0];
   return (
     <section className="wrap grid gap-3 pt-2 sm:gap-4 lg:grid-cols-[1.55fr_1fr]">
       <div className="relative isolate grid overflow-hidden rounded-[32px] bg-sky-deep text-white sm:grid-cols-[1.1fr_1fr]">
@@ -70,7 +73,7 @@ function Hero() {
             မိသားစုဝတ်စုံ အားလုံး ဒီမှာရှိတယ်
           </h1>
           <p className="mt-4 text-sm leading-relaxed text-white/95 sm:text-[15px]">
-            လူကြီးဝတ်၊ ယောက်ျားဝတ်၊ ကလေးဝတ်ကျား၊ ကလေးဝတ်မ၊ မိန်းမဝတ်ကို တစ်နေရာတည်းမှာ ကြည့်ပါ။
+            အမျိုးသားဝတ်၊ အမျိုးသမီးဝတ်၊ ကလေးဝတ်၊ ထီး၊ မိုးကာနှင့် အိမ်သုံးအထည်များကို တစ်နေရာတည်းမှာ ကြည့်ပါ။
           </p>
           <div className="mt-7 flex flex-wrap gap-2.5">
             <Link href="/shop" className="btn bg-lime text-ink hover:bg-white">
@@ -83,12 +86,13 @@ function Hero() {
         </div>
         <div className="relative m-3 mt-0 aspect-[4/3] overflow-hidden rounded-[24px] sm:my-3 sm:ml-0 sm:aspect-auto sm:min-h-[480px]">
           <Image src="/images/cat-women.jpg" alt="Woman wearing a teal dress" fill preload sizes="(min-width: 1024px) 400px, 100vw" className="object-cover object-top" />
+          {pick ? (
           <Link
             href={`/product/${pick.id}`}
             className="absolute inset-x-3 bottom-3 flex items-center gap-3 rounded-2xl bg-white/90 p-2 text-left text-brand-red backdrop-blur"
           >
             <span className="relative size-12 shrink-0 overflow-hidden rounded-xl">
-              <Image src={pick.image} alt="" fill sizes="48px" className="object-cover" />
+              <SlideImage src={pick.image} alt="" className="h-full w-full object-cover" />
             </span>
             <span className="min-w-0 flex-1 leading-tight">
               <span className="block text-[11px] font-medium">Top best seller</span>
@@ -99,6 +103,7 @@ function Hero() {
               <Icon name="chevron" className="size-4" />
             </span>
           </Link>
+          ) : null}
         </div>
       </div>
 
@@ -123,7 +128,7 @@ function Hero() {
               { id: "boys" as const, image: "/images/cat-kids.jpg", bg: "bg-lime-pale" },
             ] as const
           ).map((tile) => {
-            const category = getCategory(tile.id)!;
+            const category = browseCategories.find((item) => item.id === tile.id);
             return (
               <Link
                 key={tile.id}
@@ -134,7 +139,7 @@ function Hero() {
                   <Image src={tile.image} alt="" fill sizes="(min-width: 1024px) 240px, 80px" className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.05]" />
                 </span>
                 <span className="flex flex-1 items-center justify-between gap-1 text-xs font-semibold sm:text-sm lg:flex-none lg:px-1.5">
-                  {category.name}
+                  {category?.name ?? tile.id}
                   <Icon name="chevron" className="hidden size-4 sm:block" />
                 </span>
               </Link>
@@ -148,15 +153,31 @@ function Hero() {
 
 const tints = ["bg-sky-pale text-sky-dark", "bg-red-pale text-brand-red", "bg-lime-pale text-[#6d7d12]"];
 
-function Categories() {
-  const [activeId, setActiveId] = useState<CategoryId>("men");
-  const active = getCategory(activeId)!;
+function Categories({
+  browseCategories,
+  error,
+}: {
+  browseCategories: Category[];
+  error?: string;
+}) {
+  const [activeId, setActiveId] = useState<string | null>(browseCategories[0]?.id ?? null);
+  const active = browseCategories.find((category) => category.id === activeId) ?? browseCategories[0] ?? null;
+
+  if (error) {
+    return (
+      <section id="categories" className="wrap py-14 lg:py-20">
+        <SectionHead title="Shop by category" />
+        <p className="text-sm">Could not load categories. {error}</p>
+      </section>
+    );
+  }
+
   return (
     <section id="categories" className="wrap py-14 lg:py-20">
       <SectionHead title="Shop by category" />
       <ul className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-1 lg:mx-0 lg:grid lg:grid-cols-6 lg:gap-y-5 lg:overflow-visible lg:px-0 xl:grid-cols-12">
-        {homeCategories.map((category, index) => {
-          const on = category.id === activeId;
+        {browseCategories.map((category, index) => {
+          const on = category.id === active?.id;
           return (
             <li key={category.id} className="w-20 shrink-0 lg:w-auto">
               <button
@@ -168,35 +189,39 @@ function Categories() {
                 <span className={`grid size-16 place-items-center rounded-[22px] transition-all duration-200 group-hover:-translate-y-1 lg:size-[72px] ${on ? "bg-white ring-2 ring-sky-deep ring-offset-2 ring-offset-[#f6f0e4]" : tints[index % 3]}`}>
                   <CategoryIllustration id={category.id} className="size-11 lg:size-12" />
                 </span>
-                <span className={`text-xs leading-snug ${on ? "font-semibold text-sky-dark" : "font-medium"}`}>{category.name}</span>
+                <span className={`font-myanmar text-xs leading-snug ${on ? "font-semibold text-sky-dark" : "font-medium"}`}>{category.name}</span>
               </button>
             </li>
           );
         })}
       </ul>
-      <div className="mt-6 flex flex-col gap-4 rounded-[28px] bg-surface p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="mr-2 font-semibold">{active.name}</span>
-          {active.subcategories.map((sub) => (
-            <Link
-              key={sub.id}
-              href={`/category/${active.id}?sub=${sub.id}`}
-              className="flex h-10 items-center rounded-full bg-white px-4 text-sm font-medium transition-colors hover:bg-sky-deep hover:text-white"
-            >
-              {sub.name}
-            </Link>
-          ))}
+      {active ? (
+        <div className="mt-6 flex flex-col gap-4 rounded-[28px] bg-surface p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="mr-2 font-myanmar font-semibold">{active.name}</span>
+            {active.subcategories.map((sub) => (
+              <Link
+                key={sub.id}
+                href={`/category/${active.id}?sub=${sub.id}`}
+                className="flex h-10 items-center rounded-full bg-white px-4 font-myanmar text-sm font-medium transition-colors hover:bg-sky-deep hover:text-white"
+              >
+                {sub.name}
+              </Link>
+            ))}
+          </div>
+          <Link href={`/category/${active.id}`} className="btn shrink-0 bg-sky-deep text-white hover:bg-sky-dark">
+            Shop {active.nameEn} <Icon name="chevron" className="size-4" />
+          </Link>
         </div>
-        <Link href={`/category/${active.id}`} className="btn shrink-0 bg-sky-deep text-white hover:bg-sky-dark">
-          Shop {active.nameEn} <Icon name="chevron" className="size-4" />
-        </Link>
-      </div>
+      ) : null}
     </section>
   );
 }
 
-function BestSelling() {
-  const [filter, setFilter] = useState<CategoryId | "all">("all");
+function BestSelling({ products, browseCategories }: { products: Product[]; browseCategories: Category[] }) {
+  const [filter, setFilter] = useState<string | "all">("all");
+  const bestSellers = bestSellerProducts(products);
+  const lines = browseCategories.filter((category) => (clothingLines as string[]).includes(category.id));
   const tabs = lines.filter((category) => bestSellers.some((product) => product.categoryId === category.id));
   const shown = (filter === "all" ? bestSellers : bestSellers.filter((product) => product.categoryId === filter)).slice(0, 16);
   return (
@@ -220,11 +245,11 @@ function BestSelling() {
   );
 }
 
-function LineSections() {
+function LineSections({ products }: { products: Product[] }) {
   return (
     <>
       {homeLines.map((line) => {
-        const items = productsInCategory(line.id);
+        const items = productsInCategory(products, line.id);
         return (
           <section key={line.id} id={`line-${line.id}`} className="wrap pb-14 lg:pb-20">
             <SectionHead title={line.title} href={`/category/${line.id}`} />
@@ -236,8 +261,9 @@ function LineSections() {
   );
 }
 
-function SaleItems() {
-  const maxOff = Math.max(...saleItems.map(discountOf));
+function SaleItems({ products }: { products: Product[] }) {
+  const saleItems = saleProducts(products);
+  const maxOff = saleItems.length ? Math.max(...saleItems.map(discountOf)) : 0;
   const featured = saleItems.slice(0, 4);
   return (
     <section id="sale" className="wrap pb-14 lg:pb-20">
@@ -257,14 +283,22 @@ function SaleItems() {
   );
 }
 
-export function HomeContent() {
+export function HomeContent({
+  browseCategories,
+  categoryError,
+  products,
+}: {
+  browseCategories: Category[];
+  categoryError?: string;
+  products: Product[];
+}) {
   return (
     <main id="main">
-      <Hero />
-      <Categories />
-      <BestSelling />
-      <LineSections />
-      <SaleItems />
+      <Hero products={products} browseCategories={browseCategories} />
+      <Categories browseCategories={browseCategories} error={categoryError} />
+      <BestSelling products={products} browseCategories={browseCategories} />
+      <LineSections products={products} />
+      <SaleItems products={products} />
     </main>
   );
 }

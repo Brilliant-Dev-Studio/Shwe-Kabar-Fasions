@@ -23,9 +23,9 @@ export function SalesAreaChart({
   data: Array<{ label: string; revenue: number; orders: number }>;
 }) {
   return (
-    <section className="rounded-2xl border border-line bg-white p-5 shadow-[0_8px_24px_-18px_rgb(22_35_46/0.35)] sm:p-6">
+    <section className="rounded-md border border-line bg-white p-5">
       <div className="mb-4">
-        <h2 className="text-lg font-semibold text-ink">Preview sales by day</h2>
+        <h2 className="text-sm font-bold tracking-wide text-ink uppercase">Preview sales by day</h2>
         <p className="mt-1 text-sm text-muted">Revenue from sample catalog orders</p>
       </div>
       <div className="h-64 w-full sm:h-72">
@@ -64,9 +64,9 @@ export function ItemsBarChart({
   data: Array<{ name: string; count: number; stock: number }>;
 }) {
   return (
-    <section className="rounded-2xl border border-line bg-white p-5 shadow-[0_8px_24px_-18px_rgb(22_35_46/0.35)] sm:p-6">
+    <section className="rounded-md border border-line bg-white p-5">
       <div className="mb-4">
-        <h2 className="text-lg font-semibold text-ink">Catalog items by category</h2>
+        <h2 className="text-sm font-bold tracking-wide text-ink uppercase">Catalog items by category</h2>
         <p className="mt-1 text-sm text-muted">Product count and stock from the catalog</p>
       </div>
       <div className="h-64 w-full sm:h-72">

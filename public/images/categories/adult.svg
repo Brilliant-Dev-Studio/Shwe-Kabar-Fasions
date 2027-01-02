@@ -1,11 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <path d="M22 54h8v5h-8v-5Zm12 0h8v5h-8v-5Z" fill="#1a1a1a"/>
-  <path d="M20 34h24v18c0 3-2 4-4 4H24c-2 0-4-1-4-4V34Z" fill="#1f3b57"/>
-  <path d="M18 28c1-6 6-9 14-9s13 3 14 9v8H18v-8Z" fill="#f4efe6"/>
-  <rect x="29" y="20" width="6" height="8" rx="2" fill="#e8b892"/>
-  <circle cx="32" cy="15" r="8" fill="#e8b892"/>
-  <path d="M24 14c1-6 15-6 16 0v3H24v-3Z" fill="#3d2a22"/>
-  <path d="M32 28v8" stroke="#c9b8a4" stroke-width="2"/>
-  <circle cx="32" cy="31" r="1.3" fill="#1f3b57"/>
-  <circle cx="32" cy="35" r="1.3" fill="#1f3b57"/>
+  <path d="M21 13h9l2 5 2-5h9l8 8-6 5v26H19V26l-6-5 8-8Z" fill="#f7f1e6" stroke="#1f3b57" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M30 18h4l3 8h-10l3-8Z" fill="#1f3b57"/>
+  <path d="M32 26v26" stroke="#1f3b57" stroke-width="2"/>
+  <circle cx="32" cy="33" r="1.5" fill="#1f3b57"/>
+  <circle cx="32" cy="40" r="1.5" fill="#1f3b57"/>
+  <circle cx="32" cy="47" r="1.5" fill="#1f3b57"/>
 </svg>

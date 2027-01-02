@@ -16,9 +16,10 @@ export type CategoryId =
 export type Subcategory = { id: string; name: string };
 
 export type Category = {
-  id: CategoryId;
+  id: string;
   name: string;
   nameEn: string;
+  /** Filled locally for now. A backend can replace this array later. */
   subcategories: Subcategory[];
 };
 
@@ -28,7 +29,7 @@ export type Product = {
   id: string;
   name: string;
   nameMy: string;
-  categoryId: CategoryId;
+  categoryId: string;
   subcategoryId: string;
   price: number;
   compareAt?: number;
@@ -50,43 +51,52 @@ const subs = (...names: string[]): Subcategory[] =>
   names.map((name, index) => ({ id: String(index + 1), name }));
 
 export const clothingLines: CategoryId[] = [
-  "adult",
   "men",
+  "women",
   "boys",
   "girls",
+  "adult",
+];
+
+export const browseCategoryIds: CategoryId[] = [
+  "men",
   "women",
+  "boys",
+  "girls",
+  "umbrella",
+  "raincoat",
+  "blanket",
+  "mosquito-net",
+  "towel",
+  "underwear",
+  "gloves",
+  "socks",
 ];
 
 export const categories: Category[] = [
   {
-    id: "adult",
-    name: "လူကြီးဝတ်",
-    nameEn: "Adult",
-    subcategories: subs("ရှပ်အင်္ကျီ", "တီရှပ်", "ဘောင်းဘီ", "လုံချည်", "အပေါ်ထပ်"),
-  },
-  {
     id: "men",
-    name: "ယောက်ျားဝတ်",
+    name: "အမျိုးသားဝတ်",
     nameEn: "Men",
     subcategories: subs("ရှပ်အင်္ကျီ", "တီရှပ်", "ဘောင်းဘီ", "ဂျာကင်", "ပုဆိုး"),
   },
   {
+    id: "women",
+    name: "အမျိုးသမီးဝတ်",
+    nameEn: "Women",
+    subcategories: subs("ဂါဝန်", "အင်္ကျီ", "ထဘီ", "စကတ်", "ပဝါ"),
+  },
+  {
     id: "boys",
-    name: "ကလေးဝတ်ကျား",
+    name: "ကျား ကလေးဝတ်",
     nameEn: "Boys",
     subcategories: subs("ဝတ်စုံ", "တီရှပ်", "ဘောင်းဘီ", "မွေးကင်းစ"),
   },
   {
     id: "girls",
-    name: "ကလေးဝတ်မ",
+    name: "မ ကလေးဝတ်",
     nameEn: "Girls",
     subcategories: subs("ဂါဝန်", "ဝတ်စုံ", "စကတ်", "မွေးကင်းစ"),
-  },
-  {
-    id: "women",
-    name: "မိန်းမဝတ်",
-    nameEn: "Women",
-    subcategories: subs("ဂါဝန်", "အင်္ကျီ", "ထဘီ", "စကတ်", "ပဝါ"),
   },
   {
     id: "umbrella",
@@ -136,7 +146,17 @@ export const categories: Category[] = [
     nameEn: "Socks",
     subcategories: subs("အမျိုးသား", "အမျိုးသမီး", "ကလေး"),
   },
+  {
+    id: "adult",
+    name: "လူကြီးဝတ်",
+    nameEn: "Adult",
+    subcategories: subs("ရှပ်အင်္ကျီ", "တီရှပ်", "ဘောင်းဘီ", "လုံချည်", "အပေါ်ထပ်"),
+  },
 ];
+
+export const browseCategories: Category[] = browseCategoryIds.map(
+  (id) => categories.find((category) => category.id === id)!,
+);
 
 const adult = ["S", "M", "L", "XL"];
 const kids = ["2Y", "4Y", "6Y", "8Y"];
@@ -566,7 +586,7 @@ function enrichProduct(
       ? "Linen"
       : product.id === "jeans" || product.id === "denim-shirt"
         ? "Denim"
-        : (materials[product.categoryId] ?? "Cotton");
+        : (materials[product.categoryId as CategoryId] ?? "Cotton");
   return {
     ...product,
     description: `${product.description} Cut for everyday wear in Yangon weather, with a comfortable fit and easy movement.`,
@@ -576,7 +596,7 @@ function enrichProduct(
     care: "Machine wash cold, gentle cycle. Do not bleach. Line dry in shade. Warm iron if needed.",
     sku: `GW-${product.id.toUpperCase()}`,
     stock: 6 + ((product.sold ?? 40) % 11),
-    colors: colorSets[product.categoryId] ?? [],
+    colors: colorSets[product.categoryId as CategoryId] ?? [],
   };
 }
 
@@ -593,8 +613,9 @@ export function relatedProducts(product: Product, limit = 4) {
 }
 
 export function stockFor(product: Product, size: string) {
+  if (product.stock <= 0) return 0;
   const index = Math.max(0, product.sizes.indexOf(size));
-  return Math.max(2, product.stock - index);
+  return Math.max(0, product.stock - index);
 }
 
 export const saleItems = products.filter((p) => p.compareAt);
